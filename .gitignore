@@ -1,0 +1,29 @@
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# ── Model weights (too large for git — see README for download links) ─────
+*.pt
+
+# ── Dataset samples (AVA/TVCD data cannot be redistributed — see README) ──
+FYP Sample/
+FYP Sample.zip
+
+# ── Runtime artifacts ─────────────────────────────────────────────────────
+uploads/
+*.log
+
+# ── Local tool / session files (personal, not part of the project) ────────
+.claude/
+2026-03-24-215233-init.txt
+DEMO_SCRIPT.txt
+
+# ── Editors / OS ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

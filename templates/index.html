@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExplAIn Crash – AI Crash Detection &amp; Explainability</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128269;</text></svg>">
+</head>
+<body>
+  <!-- Mobile sidebar backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-layout">
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">EC</div>
+        <div class="brand-text">
+          <h1>ExplAIn Crash</h1>
+          <span>AI Explainability Suite</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Analysis</div>
+          <div class="nav-item active" data-page="predict">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="nav-label">Predict</span>
+          </div>
+          <div class="nav-item" data-page="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-label">History</span>
+            <span class="badge" id="history-badge">0</span>
+          </div>
+          <div class="nav-item" data-page="compare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="8" height="18" rx="1"/><rect x="14" y="3" width="8" height="18" rx="1"/></svg>
+            <span class="nav-label">Compare</span>
+          </div>
+          <div class="nav-item" data-page="analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <span class="nav-label">Analytics</span>
+          </div>
+          <div class="nav-item" data-page="live-detect">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12C2 12 5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12z"/></svg>
+            <span class="nav-label">Live Detect</span>
+            <span class="badge" style="background:var(--danger);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;">LIVE</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <div class="nav-item" data-page="model">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span class="nav-label">Model Info</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="health-indicator"></div>
+        <button class="theme-toggle" id="theme-toggle"></button>
+      </div>
+    </aside>
+
+    <!-- ═══ Main ═══ -->
+    <main class="main-content">
+      <header class="content-header">
+        <div class="flex items-center gap-3">
+          <button class="mobile-toggle btn-icon" id="mobile-toggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2 class="header-title" id="page-title">Crash Prediction</h2>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-sm btn-secondary" onclick="App.batchPredict()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Batch All
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+
+        <!-- ═══════════════════ PREDICT PAGE ═══════════════════ -->
+        <div class="page active" id="page-predict">
+
+          <div class="tabs">
+            <button class="tab active" onclick="App.switchInputTab('samples', this)">Sample Browser</button>
+            <button class="tab" onclick="App.switchInputTab('upload', this)">Upload Frames / Video</button>
+          </div>
+
+          <!-- Sample browser -->
+          <div class="tab-content active" id="tab-samples">
+            <div id="sample-grid" class="sample-grid mb-4">
+              <div class="empty-state"><div class="spinner"></div><p>Loading samples…</p></div>
+            </div>
+            <div class="flex gap-3" style="flex-wrap:wrap">
+              <button class="btn btn-primary" id="predict-sample-btn" disabled onclick="App.predictSample()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Quick Analyze
+              </button>
+              <button class="btn btn-primary" id="predict-full-btn" disabled onclick="App.predictSampleFull()" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                Full Analysis (GradCAM + Explainability)
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload -->
+          <div class="tab-content" id="tab-upload">
+            <div class="upload-zone" id="upload-zone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <h3>Drop dashcam frames or video here</h3>
+              <p>JPG / PNG images or MP4 / AVI / MOV video files</p>
+              <span id="upload-count" class="text-muted text-sm mt-4" style="display:block;margin-top:12px"></span>
+              <div class="upload-preview" id="upload-preview"></div>
+            </div>
+            <input type="file" id="file-input" multiple accept="image/*,video/*" style="display:none">
+            <button class="btn btn-primary mt-4" id="predict-upload-btn" disabled onclick="App.predictUpload()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Analyze Uploaded Files
+            </button>
+          </div>
+
+          <!-- ═══ Result Panel ═══ -->
+          <div class="result-panel mt-6" id="result-panel">
+
+            <!-- ── HERO (always visible) ── -->
+            <div class="verdict-banner" id="verdict-banner">
+              <div class="verdict-icon" id="verdict-icon"></div>
+              <div class="verdict-text">
+                <h2 id="verdict-title"></h2>
+                <p id="verdict-desc"></p>
+              </div>
+              <div class="verdict-actions" style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm btn-secondary" onclick="App.exportResult()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  JSON
+                </button>
+                <button class="btn btn-sm btn-secondary" onclick="App.printReport()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="grid grid-4 mb-6" id="stats-row">
+              <div class="stat-card"><div class="stat-icon red">%</div><div class="stat-value" id="stat-probability">—</div><div class="stat-label">Crash Probability</div></div>
+              <div class="stat-card"><div class="stat-icon blue">&#9678;</div><div class="stat-value" id="stat-confidence">—</div><div class="stat-label">Model Confidence</div></div>
+              <div class="stat-card"><div class="stat-icon green">&#9638;</div><div class="stat-value" id="stat-frames">—</div><div class="stat-label">Total Frames</div></div>
+              <div class="stat-card"><div class="stat-icon amber">&#9201;</div><div class="stat-value" id="stat-time">—</div><div class="stat-label">Inference Time</div></div>
+            </div>
+
+            <!-- Threshold adjuster -->
+            <div class="threshold-adjuster card mb-6" id="threshold-adjuster">
+              <div class="card-body flex items-center gap-4" style="padding:14px 20px;flex-wrap:wrap">
+                <span class="text-sm" style="font-weight:600;white-space:nowrap">Decision Threshold:</span>
+                <input type="range" id="threshold-slider" min="0" max="100" value="50" step="1" class="frame-slider" style="flex:1;max-width:300px;min-width:120px">
+                <span id="threshold-value" class="font-mono" style="font-weight:700;min-width:50px">0.50</span>
+                <span id="threshold-verdict" class="status-badge">—</span>
+              </div>
+            </div>
+
+            <!-- ── Result Tab Nav ── -->
+            <div class="result-tabs" id="result-tabs">
+              <button class="result-tab active" onclick="App.switchResultTab('overview', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Overview
+              </button>
+              <button class="result-tab" onclick="App.switchResultTab('explain', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Explain
+              </button>
+              <button class="result-tab" onclick="App.switchResultTab('detection', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Detection
+              </button>
+              <button class="result-tab" onclick="App.switchResultTab('whatif', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                What If?
+              </button>
+            </div>
+
+            <!-- ── Tab 1: Overview ── -->
+            <div class="result-tab-panel" id="rtab-overview">
+              <!-- Frame viewer with overlay modes -->
+              <div class="card mb-6">
+                <div class="card-header">
+                  <h3>Frame Viewer</h3>
+                  <div class="overlay-modes" id="overlay-modes">
+                    <button class="overlay-btn active" data-mode="raw" onclick="App.setOverlayMode('raw', this)">Raw</button>
+                    <button class="overlay-btn" data-mode="yolo" onclick="App.setOverlayMode('yolo', this)">YOLO</button>
+                    <button class="overlay-btn" data-mode="gradcam" onclick="App.setOverlayMode('gradcam', this)">GradCAM</button>
+                    <button class="overlay-btn" data-mode="combined" onclick="App.setOverlayMode('combined', this)">Combined</button>
+                    <button class="btn-icon" onclick="App.toggleFullscreen()" title="Fullscreen (F)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="frame-viewer" id="frame-viewer-container">
+                    <img id="frame-display" class="frame-display" alt="Frame">
+                    <div class="detection-overlay" id="detection-overlay"></div>
+                  </div>
+                  <div class="preload-indicator" id="preload-indicator" style="display:none">
+                    <div class="preload-bar" id="preload-bar"></div>
+                    <span class="preload-text" id="preload-text">Preloading frames...</span>
+                  </div>
+                  <div class="frame-controls">
+                    <button class="btn-icon" onclick="App.prevFrame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg></button>
+                    <button class="play-btn" id="play-btn" onclick="App.togglePlayback()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+                    <button class="btn-icon" onclick="App.nextFrame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg></button>
+                    <div class="speed-controls" id="speed-controls"></div>
+                    <input type="range" class="frame-slider" id="frame-slider" min="0" max="0" value="0">
+                    <span class="frame-counter" id="frame-counter">0 / 0</span>
+                  </div>
+                  <div class="detection-filters" id="detection-filters"></div>
+                </div>
+              </div>
+
+              <!-- Inference details -->
+              <div class="card mb-6">
+                <div class="card-header"><h3>Inference Details</h3></div>
+                <div class="card-body">
+                  <dl class="info-grid">
+                    <dt>Prediction ID</dt><dd id="detail-id" class="font-mono">—</dd>
+                    <dt>Source</dt><dd id="detail-source">—</dd>
+                    <dt>Timestamp</dt><dd id="detail-timestamp">—</dd>
+                    <dt>Decision Threshold</dt><dd id="detail-threshold" class="font-mono">—</dd>
+                    <dt>Frames Sampled</dt><dd id="detail-sampled">—</dd>
+                  </dl>
+                </div>
+              </div>
+
+              <!-- Prediction notes -->
+              <div class="card" id="notes-card">
+                <div class="card-header"><h3>Notes</h3><span class="text-sm text-muted" id="notes-status"></span></div>
+                <div class="card-body">
+                  <div class="notes-section">
+                    <textarea id="notes-textarea" class="notes-textarea" placeholder="Add notes about this prediction..." rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Tab 2: Explain ── -->
+            <div class="result-tab-panel" id="rtab-explain" style="display:none">
+              <!-- AI Explainability Panel -->
+              <div class="card mb-6 explainability-panel" id="explainability-panel" style="display:none">
+                <div class="card-header">
+                  <h3>Model Explanation</h3>
+                  <span class="status-badge" style="background:var(--accent-glow);color:var(--accent)">AI Explainability</span>
+                </div>
+                <div class="card-body">
+                  <div class="explain-summary" id="explain-summary"></div>
+                  <div class="grid grid-3 mt-4" id="explain-sections">
+                    <div class="explain-section" id="explain-critical-frames"><h4>Critical Frames</h4><div class="explain-content"></div></div>
+                    <div class="explain-section" id="explain-top-features"><h4>Key Features</h4><div class="explain-content"></div></div>
+                    <div class="explain-section" id="explain-spatial-focus"><h4>Spatial Focus</h4><div class="explain-content"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Natural Language Explanation -->
+              <div class="card mb-6" id="nl-explanation-card" style="display:none">
+                <div class="card-header">
+                  <h3>AI Analysis Report</h3>
+                  <span class="status-badge" style="background:rgba(139,92,246,0.15);color:#8b5cf6">Auto-Generated</span>
+                </div>
+                <div class="card-body" id="nl-explanation-content"></div>
+              </div>
+
+              <!-- Gauge + Attention -->
+              <div class="grid grid-2 mb-6">
+                <div class="card">
+                  <div class="card-header"><h3>Crash Probability Gauge</h3></div>
+                  <div class="card-body"><div class="gauge-container"><svg class="gauge-svg" id="gauge-svg" viewBox="0 0 180 110"></svg></div></div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><h3>Temporal Attention Weights</h3></div>
+                  <div class="card-body">
+                    <p class="text-sm text-muted mb-4">How much the model attends to each sampled frame</p>
+                    <div class="attention-chart" id="attention-chart"></div>
+                    <div class="attention-labels" id="attention-labels"></div>
+                    <div class="mt-4"><p class="text-sm text-muted" style="margin-bottom:6px">Attention Heatmap</p><div class="heatmap-strip" id="heatmap-strip"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Risk Timeline -->
+              <div class="card mb-6" id="risk-timeline-card" style="display:none">
+                <div class="card-header"><h3>Risk Evolution Timeline</h3><span class="text-sm text-muted">Progressive crash probability as frames accumulate</span></div>
+                <div class="card-body"><div class="risk-timeline" id="risk-timeline"></div></div>
+              </div>
+
+              <!-- GradCAM Filmstrip -->
+              <div class="card mb-6" id="gradcam-filmstrip-card" style="display:none">
+                <div class="card-header"><h3>GradCAM Activation Filmstrip</h3><span class="text-sm text-muted">Spatial attention for each sampled frame (click to jump)</span></div>
+                <div class="card-body"><div class="gradcam-filmstrip" id="gradcam-filmstrip"></div></div>
+              </div>
+
+              <!-- Occlusion Sensitivity Maps -->
+              <div class="card mb-6" id="occlusion-card" style="display:none">
+                <div class="card-header">
+                  <div>
+                    <h3>Occlusion Sensitivity Maps</h3>
+                    <span class="text-sm text-muted">Perturbation-based XAI — which image regions actually drive the prediction</span>
+                  </div>
+                  <span class="status-badge" style="background:rgba(6,182,212,0.15);color:#06b6d4">Perturbation XAI</span>
+                </div>
+                <div class="card-body">
+                  <div class="occlusion-controls" id="occlusion-controls">
+                    <div class="occlusion-frame-tabs" id="occlusion-frame-tabs"></div>
+                    <div class="occlusion-view-toggle">
+                      <button class="overlay-btn active" data-occ-view="overlay" onclick="App.setOcclusionView('overlay', this)">Overlay</button>
+                      <button class="overlay-btn" data-occ-view="heatmap" onclick="App.setOcclusionView('heatmap', this)">Heatmap Only</button>
+                      <button class="overlay-btn" data-occ-view="compare" onclick="App.setOcclusionView('compare', this)">vs GradCAM</button>
+                    </div>
+                  </div>
+                  <div class="occlusion-display" id="occlusion-display"></div>
+                  <div class="occlusion-info" id="occlusion-info"></div>
+                </div>
+              </div>
+
+              <!-- Sensitivity Analysis -->
+              <div class="card mb-6" id="sensitivity-card" style="display:none">
+                <div class="card-header"><h3>Threshold Sensitivity</h3><span class="text-sm text-muted">Verdict at different thresholds</span></div>
+                <div class="card-body"><div class="sensitivity-chart" id="sensitivity-chart"></div></div>
+              </div>
+            </div>
+
+            <!-- ── Tab 3: Detection ── -->
+            <div class="result-tab-panel" id="rtab-detection" style="display:none">
+              <!-- Feature Importance + YOLO features -->
+              <div class="grid grid-2 mb-6">
+                <div class="card" id="importance-card" style="display:none">
+                  <div class="card-header"><h3>Feature Importance</h3><span class="text-sm text-muted">Gradient x Input Attribution</span></div>
+                  <div class="card-body"><div class="importance-chart" id="importance-chart"></div></div>
+                </div>
+                <div class="card">
+                  <div class="card-header"><h3>YOLO Detection Features</h3></div>
+                  <div class="card-body" style="max-height:400px;overflow-y:auto">
+                    <table class="features-table"><thead><tr><th>Feature</th><th>Raw</th><th>Norm</th><th>Magnitude</th></tr></thead><tbody id="yolo-features-body"></tbody></table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vehicle counts -->
+              <div class="card mb-6">
+                <div class="card-header"><h3>Vehicle Counts per Frame</h3></div>
+                <div class="card-body"><div class="vehicle-chart" id="vehicle-chart"></div></div>
+              </div>
+            </div>
+
+            <!-- ── Tab 4: What If? ── -->
+            <div class="result-tab-panel" id="rtab-whatif" style="display:none">
+              <!-- Counterfactual Analysis -->
+              <div class="card mb-6" id="counterfactual-card" style="display:none">
+                <div class="card-header">
+                  <h3>Counterfactual Analysis</h3>
+                  <span class="text-sm text-muted">What happens when critical frames are removed?</span>
+                </div>
+                <div class="card-body" id="counterfactual-content"></div>
+              </div>
+
+              <!-- Leave-One-Out Frame Contribution -->
+              <div class="card mb-6" id="leave-one-out-card" style="display:none">
+                <div class="card-header">
+                  <h3>Frame Contribution Analysis</h3>
+                  <span class="text-sm text-muted">Impact of removing each frame</span>
+                </div>
+                <div class="card-body" id="loo-content"></div>
+              </div>
+
+              <!-- What-If Analysis -->
+              <div class="card mb-6" id="what-if-card" style="display:none">
+                <div class="card-header">
+                  <h3>What-If Analysis</h3>
+                  <span class="text-sm text-muted">Modify YOLO features to see prediction impact</span>
+                </div>
+                <div class="card-body" id="what-if-content"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ═══════════════════ LIVE DETECT PAGE ═══════════════════ -->
+        <div class="page" id="page-live-detect">
+
+          <!-- PHASE 1: Setup -->
+          <div id="ld-phase-setup">
+            <div class="ld-intro">
+              <span class="ld-intro-badge">LIVE</span>
+              <div>
+                <h2 style="margin:0;font-size:1.35rem;font-weight:700">Real-Time Risk Detection</h2>
+                <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.85rem">Select a video sequence — the system will analyse every frame and score risk in real time</p>
+              </div>
+            </div>
+            <div class="ld-sample-grid" id="ld-sample-grid">
+              <div class="ld-loading-samples">Loading sequences…</div>
+            </div>
+          </div>
+
+          <!-- PHASE 2: Analysing -->
+          <div id="ld-phase-analyzing" style="display:none">
+            <div class="ld-scanning-screen">
+              <div class="ld-scan-rings">
+                <div class="ld-ring ld-ring-1"></div>
+                <div class="ld-ring ld-ring-2"></div>
+                <div class="ld-ring ld-ring-3"></div>
+                <svg class="ld-scan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div class="ld-scan-label">Analysing sequence…</div>
+              <div class="ld-scan-sub" id="ld-scan-sub">Running YOLO + fusion model</div>
+            </div>
+          </div>
+
+          <!-- PHASE 3: Playback -->
+          <div id="ld-phase-playback" style="display:none">
+            <div class="ld-playback-header">
+              <button class="ld-back-btn" onclick="App.ldStop()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="ld-seq-name" id="ld-seq-name">Sequence</span>
+              <span class="ld-live-dot"></span>
+            </div>
+
+            <div class="ld-layout">
+              <!-- Left: video feed -->
+              <div class="ld-video-col">
+                <div class="ld-frame-wrap" id="ld-frame-wrap">
+                  <img id="ld-frame-img" class="ld-frame-img" alt="Frame">
+                  <div class="ld-hud-tl" id="ld-hud-tl">
+                    <span class="ld-hud-label">FRAME</span>
+                    <span class="ld-hud-val" id="ld-frame-num">0/0</span>
+                  </div>
+                  <div class="ld-hud-tr" id="ld-hud-tr">
+                    <span class="ld-hud-label">VEHICLES</span>
+                    <span class="ld-hud-val" id="ld-vehicle-count">0</span>
+                  </div>
+                  <div class="ld-crash-alert" id="ld-crash-alert" style="display:none">
+                    <span class="ld-crash-text">RISK DETECTED</span>
+                  </div>
+                </div>
+                <div class="ld-controls">
+                  <button class="ld-play-btn" id="ld-play-btn" onclick="App.ldTogglePlay()">
+                    <svg id="ld-play-icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  </button>
+                  <button class="ld-stop-btn" onclick="App.ldStop()">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                  </button>
+                  <div class="ld-speed-group" id="ld-speed-group"></div>
+                  <div class="ld-progress-wrap">
+                    <div class="ld-progress-bar" id="ld-progress-bar" style="width:0%"></div>
+                  </div>
+                </div>
+                <canvas class="ld-canvas" id="ld-canvas" height="64"></canvas>
+              </div>
+
+              <!-- Right: monitoring panel -->
+              <div class="ld-monitor-col">
+                <div class="ld-gauge-block">
+                  <div class="ld-gauge-label">RISK LEVEL</div>
+                  <svg class="ld-gauge-svg" viewBox="0 0 200 110">
+                    <!-- Track -->
+                    <path d="M 18,100 A 82,82 0 0 1 182,100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+                    <!-- Arc -->
+                    <path id="ld-gauge-arc" d="M 18,100 A 82,82 0 0 1 182,100" fill="none" stroke="var(--success)" stroke-width="14" stroke-linecap="round"
+                          stroke-dasharray="257" stroke-dashoffset="257" style="transition:stroke-dashoffset 0.4s ease,stroke 0.4s ease"/>
+                    <!-- Pct text -->
+                    <text id="ld-gauge-pct" x="100" y="92" text-anchor="middle" fill="white" font-size="28" font-weight="800" font-family="monospace">0%</text>
+                    <text x="100" y="108" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="10">COLLISION RISK</text>
+                  </svg>
+                  <div class="ld-verdict-text" id="ld-verdict-text" style="display:none"></div>
+                </div>
+
+                <div class="ld-stats-bar">
+                  <div class="ld-stat-cell">
+                    <span class="ld-stat-val" id="ld-peak-risk">0%</span>
+                    <span class="ld-stat-lbl">Peak Risk</span>
+                  </div>
+                  <div class="ld-stat-divider"></div>
+                  <div class="ld-stat-cell">
+                    <span class="ld-stat-val" id="ld-max-vehicles">0</span>
+                    <span class="ld-stat-lbl">Max Vehicles</span>
+                  </div>
+                  <div class="ld-stat-divider"></div>
+                  <div class="ld-stat-cell">
+                    <span class="ld-stat-val" id="ld-alerts-count">0</span>
+                    <span class="ld-stat-lbl">Alerts</span>
+                  </div>
+                </div>
+
+                <div class="ld-eventlog">
+                  <div class="ld-eventlog-hdr">EVENT LOG</div>
+                  <div class="ld-events" id="ld-events"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ═══════════════════ HISTORY PAGE ═══════════════════ -->
+        <div class="page" id="page-history"><div id="history-content"></div></div>
+
+        <!-- ═══════════════════ COMPARE PAGE ═══════════════════ -->
+        <div class="page" id="page-compare">
+          <div class="grid grid-2 mb-6">
+            <div class="card"><div class="card-body"><label class="text-sm text-muted">Left Prediction</label><select id="compare-left" class="compare-select" onchange="App.renderComparison()"><option value="">Select…</option></select></div></div>
+            <div class="card"><div class="card-body"><label class="text-sm text-muted">Right Prediction</label><select id="compare-right" class="compare-select" onchange="App.renderComparison()"><option value="">Select…</option></select></div></div>
+          </div>
+          <div id="compare-body"></div>
+        </div>
+
+        <!-- ═══════════════════ ANALYTICS PAGE ═══════════════════ -->
+        <div class="page" id="page-analytics"><div id="analytics-content"></div></div>
+
+        <!-- ═══════════════════ MODEL INFO PAGE ═══════════════════ -->
+        <div class="page" id="page-model"><div id="model-info-content"></div></div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Fullscreen viewer -->
+  <div class="fullscreen-viewer" id="fullscreen-viewer">
+    <div class="fs-header">
+      <div class="overlay-modes" id="fs-overlay-modes">
+        <button class="overlay-btn active" onclick="App.setOverlayMode('raw', this)">Raw (1)</button>
+        <button class="overlay-btn" onclick="App.setOverlayMode('yolo', this)">YOLO (2)</button>
+        <button class="overlay-btn" onclick="App.setOverlayMode('gradcam', this)">GradCAM (3)</button>
+        <button class="overlay-btn" onclick="App.setOverlayMode('combined', this)">Combined (4)</button>
+      </div>
+      <button class="btn btn-sm btn-secondary" onclick="App.toggleFullscreen()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Close (Esc)
+      </button>
+    </div>
+    <div class="fs-body">
+      <img id="fs-frame-display" class="fs-frame-img" alt="Frame">
+      <div class="detection-overlay" id="fs-detection-overlay"></div>
+    </div>
+    <div class="fs-controls">
+      <button class="btn-icon" onclick="App.prevFrame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="play-btn" id="fs-play-btn" onclick="App.togglePlayback()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+      <button class="btn-icon" onclick="App.nextFrame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <div class="speed-controls" id="fs-speed-controls"></div>
+      <input type="range" class="frame-slider" id="fs-frame-slider" min="0" max="0" value="0" oninput="App.goToFrame(parseInt(this.value))">
+      <span class="frame-counter" id="fs-frame-counter">0 / 0</span>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-text">Processing…</div>
+      <div class="loading-subtext" id="loading-subtext"></div>
+      <div class="progress-bar"><div class="progress-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
